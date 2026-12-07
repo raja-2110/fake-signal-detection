@@ -1,0 +1,840 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Fake Signal Detection{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Dashboard Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <h1 class="h2">
+                    <i class="fas fa-tachometer-alt me-2"></i>
+                    Indian Stock Market Dashboard
+                </h1>
+                <div class="btn-group">
+                    <button class="btn btn-outline-primary" onclick="refreshData()">
+                        <i class="fas fa-sync-alt me-1"></i>
+                        Refresh
+                    </button>
+                    <button class="btn btn-outline-success" onclick="showPredictionForm()">
+                        <i class="fas fa-plus me-1"></i>
+                        ML Prediction
+                    </button>
+                    <div class="btn-group" role="group">
+                        <button type="button" class="btn btn-outline-info dropdown-toggle" data-bs-toggle="dropdown">
+                            <i class="fas fa-robot me-1"></i>
+                            AI Analysis
+                        </button>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="#" onclick="showAISentiment()">
+                                <i class="fas fa-heart me-2"></i>Sentiment Analysis
+                            </a></li>
+                            <li><a class="dropdown-item" href="#" onclick="showAIReport()">
+                                <i class="fas fa-file-alt me-2"></i>Market Report
+                            </a></li>
+                            <li><a class="dropdown-item" href="#" onclick="showAIRisk()">
+                                <i class="fas fa-shield-alt me-2"></i>Risk Assessment
+                            </a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                Total Signals
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                {{ total_signals }}
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-signal fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                Real Signals
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                {{ signal_counts.get('Real Signal', 0) }}
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-check-circle fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-danger shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-danger text-uppercase mb-1">
+                                Fake Signals
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                {{ signal_counts.get('Fake Signal', 0) }}
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-times-circle fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-info shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                Accuracy Rate
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                {% set total = signal_counts.get('Real Signal', 0) + signal_counts.get('Fake Signal', 0) %}
+                                {% if total > 0 %}
+                                    {{ "%.1f"|format((signal_counts.get('Real Signal', 0) / total * 100)) }}%
+                                {% else %}
+                                    0%
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-percentage fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Chart -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-chart-area me-2"></i>
+                        Indian Stock Market - ML + AI Analysis
+                    </h6>
+                    <div class="dropdown no-arrow">
+                        <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink" data-bs-toggle="dropdown">
+                            <i class="fas fa-ellipsis-v fa-sm fa-fw text-gray-400"></i>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-end shadow">
+                            <div class="dropdown-header">Chart Options:</div>
+                            <a class="dropdown-item" href="#" onclick="downloadChart()">
+                                <i class="fas fa-download fa-sm fa-fw me-2 text-gray-400"></i>
+                                Download Chart
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div id="stockChart" style="height: 500px;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stock Performance Table -->
+    <div class="row">
+        <div class="col-lg-8 mb-4">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-list me-2"></i>
+                        Top Performing Stocks
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered" width="100%" cellspacing="0">
+                            <thead>
+                                <tr>
+                                    <th>Stock Symbol</th>
+                                    <th>Total Signals</th>
+                                    <th>Performance</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for stock in stock_counts %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ stock[0] }}</strong>
+                                        <br>
+                                        <small class="text-muted">
+                                            {% if 'RELIANCE' in stock[0] %}Reliance Industries
+                                            {% elif 'TCS' in stock[0] %}Tata Consultancy Services
+                                            {% elif 'INFY' in stock[0] %}Infosys Limited
+                                            {% elif 'HDFCBANK' in stock[0] %}HDFC Bank
+                                            {% elif 'ICICIBANK' in stock[0] %}ICICI Bank
+                                            {% else %}{{ stock[0].replace('.NS', '') }}
+                                            {% endif %}
+                                        </small>
+                                    </td>
+                                    <td>{{ stock[1] }}</td>
+                                    <td>
+                                        <div class="progress">
+                                            <div class="progress-bar bg-primary" role="progressbar" 
+                                                 style="width: {{ (stock[1] / total_signals * 100) if total_signals > 0 else 0 }}%">
+                                            </div>
+                                        </div>
+                                        <small>{{ "%.1f"|format((stock[1] / total_signals * 100) if total_signals > 0 else 0) }}%</small>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-success">Active</span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Signal Distribution -->
+        <div class="col-lg-4 mb-4">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-chart-pie me-2"></i>
+                        Signal Distribution
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="chart-pie pt-4 pb-2">
+                        <canvas id="signalPieChart"></canvas>
+                    </div>
+                    <div class="mt-4 text-center small">
+                        <span class="me-2">
+                            <i class="fas fa-circle text-success"></i> Real Signals
+                        </span>
+                        <span class="me-2">
+                            <i class="fas fa-circle text-danger"></i> Fake Signals
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ML Prediction Modal -->
+<div class="modal fade" id="predictionModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-magic me-2"></i>
+                    Get ML Prediction
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="predictionForm">
+                    <!-- Quick Options -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <h6 class="text-primary mb-3">
+                                <i class="fas fa-magic me-2"></i>
+                                Quick Prediction Options
+                            </h6>
+                            <div class="btn-group w-100 mb-3" role="group">
+                                <button type="button" class="btn btn-outline-success" onclick="loadLatestData()">
+                                    <i class="fas fa-clock me-1"></i>
+                                    Use Latest Data
+                                </button>
+                                <button type="button" class="btn btn-outline-info" onclick="loadRandomSample()">
+                                    <i class="fas fa-random me-1"></i>
+                                    Random Sample
+                                </button>
+                                <button type="button" class="btn btn-outline-warning" onclick="loadPresetScenario()">
+                                    <i class="fas fa-star me-1"></i>
+                                    Preset Scenario
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Stock Selection -->
+                    <div class="row">
+                        <div class="col-md-12 mb-3">
+                            <label class="form-label">Stock Symbol</label>
+                            <select class="form-select" id="predStock" required onchange="loadStockData()">
+                                <option value="">Select Stock...</option>
+                                <option value="RELIANCE.NS">RELIANCE.NS - Reliance Industries</option>
+                                <option value="TCS.NS">TCS.NS - Tata Consultancy Services</option>
+                                <option value="INFY.NS">INFY.NS - Infosys Limited</option>
+                                <option value="HDFCBANK.NS">HDFCBANK.NS - HDFC Bank</option>
+                                <option value="ICICIBANK.NS">ICICIBANK.NS - ICICI Bank</option>
+                                <option value="HINDUNILVR.NS">HINDUNILVR.NS - Hindustan Unilever</option>
+                                <option value="ITC.NS">ITC.NS - ITC Limited</option>
+                                <option value="SBIN.NS">SBIN.NS - State Bank of India</option>
+                                <option value="BHARTIARTL.NS">BHARTIARTL.NS - Bharti Airtel</option>
+                                <option value="KOTAKBANK.NS">KOTAKBANK.NS - Kotak Mahindra Bank</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Technical Indicators (Auto-populated) -->
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">RSI (0-100)</label>
+                            <input type="number" class="form-control" id="predRsi" step="0.1" min="0" max="100" required readonly>
+                            <div class="form-text">
+                                <i class="fas fa-info-circle me-1"></i>
+                                Auto-populated from latest data
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">MACD</label>
+                            <input type="number" class="form-control" id="predMacd" step="0.001" required readonly>
+                            <div class="form-text">
+                                <i class="fas fa-info-circle me-1"></i>
+                                Auto-populated from latest data
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">SMA (₹)</label>
+                            <input type="number" class="form-control" id="predSma" step="0.01" required readonly>
+                            <div class="form-text">
+                                <i class="fas fa-info-circle me-1"></i>
+                                Auto-populated from latest data
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">EMA (₹)</label>
+                            <input type="number" class="form-control" id="predEma" step="0.01" required readonly>
+                            <div class="form-text">
+                                <i class="fas fa-info-circle me-1"></i>
+                                Auto-populated from latest data
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Volume</label>
+                            <input type="number" class="form-control" id="predVolume" required readonly>
+                            <div class="form-text">
+                                <i class="fas fa-info-circle me-1"></i>
+                                Auto-populated from latest data
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Volatility (0-1)</label>
+                            <input type="number" class="form-control" id="predVolatility" step="0.0001" min="0" max="1" required readonly>
+                            <div class="form-text">
+                                <i class="fas fa-info-circle me-1"></i>
+                                Auto-populated from latest data
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Manual Override Option -->
+                    <div class="row mb-3">
+                        <div class="col-12">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="manualOverride" onchange="toggleManualInput()">
+                                <label class="form-check-label" for="manualOverride">
+                                    <i class="fas fa-edit me-1"></i>
+                                    Enable manual input (Advanced users)
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-brain me-2"></i>
+                            Get ML Prediction
+                        </button>
+                    </div>
+                </form>
+                
+                <div id="predictionResult" class="mt-4" style="display: none;">
+                    <div class="alert alert-info">
+                        <h6><i class="fas fa-robot me-2"></i>ML Prediction Result:</h6>
+                        <div id="predictionContent"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- AI Sentiment Analysis Modal -->
+<div class="modal fade" id="aiSentimentModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-info text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-heart me-2"></i>
+                    AI Sentiment Analysis
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Select Stock for Analysis</label>
+                        <select class="form-select" id="sentimentStock">
+                            <option value="">Choose stock...</option>
+                            <option value="RELIANCE.NS">RELIANCE.NS - Reliance Industries</option>
+                            <option value="TCS.NS">TCS.NS - Tata Consultancy Services</option>
+                            <option value="INFY.NS">INFY.NS - Infosys Limited</option>
+                            <option value="HDFCBANK.NS">HDFCBANK.NS - HDFC Bank</option>
+                            <option value="ICICIBANK.NS">ICICIBANK.NS - ICICI Bank</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6 d-flex align-items-end">
+                        <button class="btn btn-info" onclick="getAISentiment()">
+                            <i class="fas fa-brain me-2"></i>
+                            Analyze Sentiment
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="sentimentResult" style="display: none;">
+                    <div class="alert alert-info">
+                        <h6><i class="fas fa-robot me-2"></i>AI Sentiment Analysis:</h6>
+                        <div id="sentimentContent" class="mt-3"></div>
+                    </div>
+                </div>
+                
+                <div id="sentimentLoading" style="display: none;">
+                    <div class="text-center p-4">
+                        <div class="spinner-border text-info" role="status">
+                            <span class="visually-hidden">Analyzing...</span>
+                        </div>
+                        <p class="mt-2">AI is analyzing market sentiment...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- AI Market Report Modal -->
+<div class="modal fade" id="aiReportModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-file-alt me-2"></i>
+                    AI Market Report
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Select Stock for Report</label>
+                        <select class="form-select" id="reportStock">
+                            <option value="">Choose stock...</option>
+                            <option value="RELIANCE.NS">RELIANCE.NS - Reliance Industries</option>
+                            <option value="TCS.NS">TCS.NS - Tata Consultancy Services</option>
+                            <option value="INFY.NS">INFY.NS - Infosys Limited</option>
+                            <option value="HDFCBANK.NS">HDFCBANK.NS - HDFC Bank</option>
+                            <option value="ICICIBANK.NS">ICICIBANK.NS - ICICI Bank</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6 d-flex align-items-end">
+                        <button class="btn btn-success" onclick="getAIReport()">
+                            <i class="fas fa-chart-line me-2"></i>
+                            Generate Report
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="reportResult" style="display: none;">
+                    <div class="card">
+                        <div class="card-header bg-light">
+                            <h6 class="mb-0"><i class="fas fa-robot me-2"></i>AI-Generated Market Report</h6>
+                        </div>
+                        <div class="card-body">
+                            <div id="reportContent" style="white-space: pre-wrap; line-height: 1.6;"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="reportLoading" style="display: none;">
+                    <div class="text-center p-4">
+                        <div class="spinner-border text-success" role="status">
+                            <span class="visually-hidden">Generating...</span>
+                        </div>
+                        <p class="mt-2">AI is generating comprehensive market report...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- AI Risk Assessment Modal -->
+<div class="modal fade" id="aiRiskModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-warning text-dark">
+                <h5 class="modal-title">
+                    <i class="fas fa-shield-alt me-2"></i>
+                    AI Risk Assessment
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Select Stock for Risk Analysis</label>
+                        <select class="form-select" id="riskStock">
+                            <option value="">Choose stock...</option>
+                            <option value="RELIANCE.NS">RELIANCE.NS - Reliance Industries</option>
+                            <option value="TCS.NS">TCS.NS - Tata Consultancy Services</option>
+                            <option value="INFY.NS">INFY.NS - Infosys Limited</option>
+                            <option value="HDFCBANK.NS">HDFCBANK.NS - HDFC Bank</option>
+                            <option value="ICICIBANK.NS">ICICIBANK.NS - ICICI Bank</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6 d-flex align-items-end">
+                        <button class="btn btn-warning" onclick="getAIRisk()">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            Assess Risk
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="riskResult" style="display: none;">
+                    <div class="alert alert-warning">
+                        <h6><i class="fas fa-robot me-2"></i>AI Risk Assessment:</h6>
+                        <div id="riskContent" class="mt-3" style="white-space: pre-wrap; line-height: 1.6;"></div>
+                    </div>
+                </div>
+                
+                <div id="riskLoading" style="display: none;">
+                    <div class="text-center p-4">
+                        <div class="spinner-border text-warning" role="status">
+                            <span class="visually-hidden">Assessing...</span>
+                        </div>
+                        <p class="mt-2">AI is conducting comprehensive risk assessment...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// Initialize the main stock chart
+var chartData = {{ chart_json|safe }};
+if (chartData && Object.keys(chartData).length > 0) {
+    Plotly.newPlot('stockChart', chartData.data, chartData.layout, {responsive: true});
+} else {
+    document.getElementById('stockChart').innerHTML = '<div class="text-center p-5"><i class="fas fa-chart-line fa-3x text-muted mb-3"></i><br><h5 class="text-muted">No data available</h5><p>Run train_model.py to generate sample data</p></div>';
+}
+
+// Initialize pie chart for signal distribution
+var ctx = document.getElementById('signalPieChart').getContext('2d');
+var realSignals = {{ signal_counts.get('Real Signal', 0) }};
+var fakeSignals = {{ signal_counts.get('Fake Signal', 0) }};
+
+var signalPieChart = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+        labels: ['Real Signals', 'Fake Signals'],
+        datasets: [{
+            data: [realSignals, fakeSignals],
+            backgroundColor: ['#28a745', '#dc3545'],
+            hoverBackgroundColor: ['#218838', '#c82333'],
+            hoverBorderColor: "rgba(234, 236, 244, 1)",
+        }],
+    },
+    options: {
+        maintainAspectRatio: false,
+        responsive: true,
+        plugins: {
+            tooltip: {
+                backgroundColor: "rgb(255,255,255)",
+                bodyColor: "#858796",
+                borderColor: '#dddfeb',
+                borderWidth: 1,
+                padding: 15,
+                displayColors: false,
+                caretPadding: 10,
+            },
+            legend: {
+                display: false
+            }
+        },
+        cutout: '80%',
+    },
+});
+
+// Basic Functions
+function refreshData() {
+    location.reload();
+}
+
+function showPredictionForm() {
+    new bootstrap.Modal(document.getElementById('predictionModal')).show();
+}
+
+function downloadChart() {
+    Plotly.downloadImage('stockChart', {format: 'png', width: 1200, height: 600, filename: 'stock_signals_chart'});
+}
+
+// Auto-population functions
+async function loadLatestData() {
+    const stockSelect = document.getElementById('predStock');
+    if (!stockSelect.value) {
+        stockSelect.selectedIndex = 1;
+    }
+    await loadStockData();
+}
+
+async function loadRandomSample() {
+    const stockSelect = document.getElementById('predStock');
+    const options = stockSelect.options;
+    const randomIndex = Math.floor(Math.random() * (options.length - 1)) + 1;
+    stockSelect.selectedIndex = randomIndex;
+    await loadStockData();
+}
+
+async function loadPresetScenario() {
+    document.getElementById('predStock').value = 'RELIANCE.NS';
+    document.getElementById('predRsi').value = '65.5';
+    document.getElementById('predMacd').value = '0.25';
+    document.getElementById('predSma').value = '2450.75';
+    document.getElementById('predEma').value = '2465.20';
+    document.getElementById('predVolume').value = '1250000';
+    document.getElementById('predVolatility').value = '0.025';
+}
+
+async function loadStockData() {
+    const stockSymbol = document.getElementById('predStock').value;
+    if (!stockSymbol) return;
+    
+    try {
+        const response = await fetch(`/api/stock/${stockSymbol}`);
+        if (response.ok) {
+            const data = await response.json();
+            if (data.stock_data && data.stock_data.length > 0) {
+                const latestData = data.stock_data[0];
+                
+                document.getElementById('predRsi').value = latestData.rsi;
+                document.getElementById('predMacd').value = latestData.macd;
+                document.getElementById('predSma').value = latestData.sma;
+                document.getElementById('predEma').value = latestData.ema;
+                document.getElementById('predVolume').value = latestData.volume;
+                document.getElementById('predVolatility').value = latestData.volatility;
+            }
+        }
+    } catch (error) {
+        console.log('Could not load stock data:', error);
+        loadPresetScenario();
+    }
+}
+
+function toggleManualInput() {
+    const isManual = document.getElementById('manualOverride').checked;
+    const inputs = ['predRsi', 'predMacd', 'predSma', 'predEma', 'predVolume', 'predVolatility'];
+    
+    inputs.forEach(inputId => {
+        const input = document.getElementById(inputId);
+        input.readOnly = !isManual;
+        if (isManual) {
+            input.classList.add('border-warning');
+        } else {
+            input.classList.remove('border-warning');
+        }
+    });
+}
+
+// ML Prediction form submission
+document.getElementById('predictionForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const formData = {
+        stock: document.getElementById('predStock').value,
+        rsi: parseFloat(document.getElementById('predRsi').value),
+        macd: parseFloat(document.getElementById('predMacd').value),
+        sma: parseFloat(document.getElementById('predSma').value),
+        ema: parseFloat(document.getElementById('predEma').value),
+        volume: parseInt(document.getElementById('predVolume').value),
+        volatility: parseFloat(document.getElementById('predVolatility').value)
+    };
+    
+    try {
+        const response = await fetch('/predict', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(formData)
+        });
+        
+        const result = await response.json();
+        
+        if (response.ok) {
+            const resultHtml = `
+                <div class="row">
+                    <div class="col-md-4">
+                        <strong>Stock:</strong><br>
+                        <span class="badge bg-primary">${result.stock}</span>
+                    </div>
+                    <div class="col-md-4">
+                        <strong>Prediction:</strong><br>
+                        <span class="badge ${result.prediction === 'Real Signal' ? 'bg-success' : 'bg-danger'}">
+                            ${result.prediction} ${result.prediction === 'Real Signal' ? '[OK]' : '[FAKE]'}
+                        </span>
+                    </div>
+                    <div class="col-md-4">
+                        <strong>Confidence:</strong><br>
+                        <span class="badge bg-info">${(result.confidence * 100).toFixed(1)}%</span>
+                    </div>
+                </div>
+            `;
+            document.getElementById('predictionContent').innerHTML = resultHtml;
+        } else {
+            document.getElementById('predictionContent').innerHTML = `<div class="text-danger">Error: ${result.error}</div>`;
+        }
+        
+        document.getElementById('predictionResult').style.display = 'block';
+    } catch (error) {
+        document.getElementById('predictionContent').innerHTML = `<div class="text-danger">Error: ${error.message}</div>`;
+        document.getElementById('predictionResult').style.display = 'block';
+    }
+});
+
+// AI Functions
+function showAISentiment() {
+    new bootstrap.Modal(document.getElementById('aiSentimentModal')).show();
+}
+
+function showAIReport() {
+    new bootstrap.Modal(document.getElementById('aiReportModal')).show();
+}
+
+function showAIRisk() {
+    new bootstrap.Modal(document.getElementById('aiRiskModal')).show();
+}
+
+async function getAISentiment() {
+    const stockSymbol = document.getElementById('sentimentStock').value;
+    if (!stockSymbol) {
+        alert('Please select a stock first');
+        return;
+    }
+    
+    document.getElementById('sentimentLoading').style.display = 'block';
+    document.getElementById('sentimentResult').style.display = 'none';
+    
+    try {
+        const response = await fetch(`/api/ai-sentiment/${stockSymbol}`);
+        const data = await response.json();
+        
+        if (response.ok) {
+            document.getElementById('sentimentContent').innerHTML = `
+                <div class="mb-3">
+                    <strong>Stock:</strong> <span class="badge bg-primary">${data.stock}</span>
+                    <strong class="ms-3">Analysis Date:</strong> <span class="text-muted">${new Date(data.timestamp).toLocaleString()}</span>
+                </div>
+                <div style="white-space: pre-wrap; line-height: 1.6;">${data.ai_sentiment}</div>
+            `;
+            document.getElementById('sentimentResult').style.display = 'block';
+        } else {
+            document.getElementById('sentimentContent').innerHTML = `<div class="text-danger">Error: ${data.error}</div>`;
+            document.getElementById('sentimentResult').style.display = 'block';
+        }
+    } catch (error) {
+        document.getElementById('sentimentContent').innerHTML = `<div class="text-danger">Error: ${error.message}</div>`;
+        document.getElementById('sentimentResult').style.display = 'block';
+    }
+    
+    document.getElementById('sentimentLoading').style.display = 'none';
+}
+
+async function getAIReport() {
+    const stockSymbol = document.getElementById('reportStock').value;
+    if (!stockSymbol) {
+        alert('Please select a stock first');
+        return;
+    }
+    
+    document.getElementById('reportLoading').style.display = 'block';
+    document.getElementById('reportResult').style.display = 'none';
+    
+    try {
+        const response = await fetch(`/api/ai-report/${stockSymbol}`);
+        const data = await response.json();
+        
+        if (response.ok) {
+            document.getElementById('reportContent').innerHTML = data.report;
+            document.getElementById('reportResult').style.display = 'block';
+        } else {
+            document.getElementById('reportContent').innerHTML = `Error: ${data.error}`;
+            document.getElementById('reportResult').style.display = 'block';
+        }
+    } catch (error) {
+        document.getElementById('reportContent').innerHTML = `Error: ${error.message}`;
+        document.getElementById('reportResult').style.display = 'block';
+    }
+    
+    document.getElementById('reportLoading').style.display = 'none';
+}
+
+async function getAIRisk() {
+    const stockSymbol = document.getElementById('riskStock').value;
+    if (!stockSymbol) {
+        alert('Please select a stock first');
+        return;
+    }
+    
+    document.getElementById('riskLoading').style.display = 'block';
+    document.getElementById('riskResult').style.display = 'none';
+    
+    try {
+        const response = await fetch(`/api/ai-risk/${stockSymbol}`);
+        const data = await response.json();
+        
+        if (response.ok) {
+            document.getElementById('riskContent').innerHTML = data.risk_assessment;
+            document.getElementById('riskResult').style.display = 'block';
+        } else {
+            document.getElementById('riskContent').innerHTML = `Error: ${data.error}`;
+            document.getElementById('riskResult').style.display = 'block';
+        }
+    } catch (error) {
+        document.getElementById('riskContent').innerHTML = `Error: ${error.message}`;
+        document.getElementById('riskResult').style.display = 'block';
+    }
+    
+    document.getElementById('riskLoading').style.display = 'none';
+}
+</script>
+{% endblock %}

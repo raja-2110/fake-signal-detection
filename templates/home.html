@@ -1,0 +1,312 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Fake Signal Detection{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Hero Section -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="jumbotron bg-gradient-primary text-white p-5 rounded">
+                <div class="text-center">
+                    <h1 class="display-4 fw-bold mb-4">
+                        <i class="fas fa-robot me-3"></i>
+                        AI-Powered Fake Signal Detection
+                    </h1>
+                    <p class="lead mb-4">
+                        Advanced Machine Learning system to detect fake trading signals in the Indian Stock Market
+                    </p>
+                    <p class="mb-4">
+                        Analyze technical indicators like RSI, MACD, SMA, EMA, Volume, and Volatility to identify genuine vs fake trading signals
+                    </p>
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-light btn-lg">
+                        <i class="fas fa-chart-bar me-2"></i>
+                        View Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Features Section -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <h2 class="text-center mb-5">
+                <i class="fas fa-cogs me-2"></i>
+                System Features
+            </h2>
+        </div>
+        
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body text-center">
+                    <div class="feature-icon mb-3">
+                        <i class="fas fa-brain fa-3x text-primary"></i>
+                    </div>
+                    <h5 class="card-title">AI-Powered Detection</h5>
+                    <p class="card-text">
+                        Random Forest machine learning model trained on technical indicators to classify signals as real or fake.
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body text-center">
+                    <div class="feature-icon mb-3">
+                        <i class="fas fa-chart-line fa-3x text-success"></i>
+                    </div>
+                    <h5 class="card-title">Indian Stock Focus</h5>
+                    <p class="card-text">
+                        Specifically designed for Indian stock market with support for NSE stocks like RELIANCE, TCS, INFY, and more.
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body text-center">
+                    <div class="feature-icon mb-3">
+                        <i class="fas fa-api fa-3x text-warning"></i>
+                    </div>
+                    <h5 class="card-title">API Integration</h5>
+                    <p class="card-text">
+                        RESTful API endpoints ready for integration with n8n automation workflows and external systems.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Technical Indicators Section -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <h2 class="text-center mb-5">
+                <i class="fas fa-calculator me-2"></i>
+                Technical Indicators Analyzed
+            </h2>
+        </div>
+        
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-area me-2"></i>
+                        Price-Based Indicators
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled">
+                        <li class="mb-2">
+                            <i class="fas fa-arrow-trend-up text-success me-2"></i>
+                            <strong>SMA (Simple Moving Average):</strong> Trend direction indicator
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-arrow-trend-down text-danger me-2"></i>
+                            <strong>EMA (Exponential Moving Average):</strong> Recent price emphasis
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-wave-square text-info me-2"></i>
+                            <strong>Volatility:</strong> Price movement intensity
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-tachometer-alt me-2"></i>
+                        Momentum Indicators
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled">
+                        <li class="mb-2">
+                            <i class="fas fa-gauge-high text-primary me-2"></i>
+                            <strong>RSI (Relative Strength Index):</strong> Overbought/oversold conditions
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-signal text-warning me-2"></i>
+                            <strong>MACD:</strong> Trend changes and momentum
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-volume-high text-secondary me-2"></i>
+                            <strong>Volume:</strong> Trading activity strength
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- API Documentation Section -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <h2 class="text-center mb-5">
+                <i class="fas fa-code me-2"></i>
+                API Documentation
+            </h2>
+        </div>
+        
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-terminal me-2"></i>
+                        Prediction API Endpoint
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Endpoint:</strong> <code>POST /predict</code></p>
+                    <p><strong>Description:</strong> Submit stock technical indicators to get AI prediction</p>
+                    
+                    <h6>Request Example:</h6>
+                    <pre class="bg-light p-3 rounded"><code>{
+  "stock": "RELIANCE.NS",
+  "rsi": 45.5,
+  "macd": -0.12,
+  "sma": 2450.5,
+  "ema": 2460.0,
+  "volume": 1500000,
+  "volatility": 0.03
+}</code></pre>
+                    
+                    <h6>Response Example:</h6>
+                    <pre class="bg-light p-3 rounded"><code>{
+  "stock": "RELIANCE.NS",
+  "prediction": "Fake Signal",
+  "confidence": 0.82
+}</code></pre>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Call to Action -->
+    <div class="row">
+        <div class="col-12">
+            <div class="text-center bg-light p-5 rounded">
+                <h3 class="mb-4">Ready to Analyze Stock Signals?</h3>
+                <p class="lead mb-4">
+                    Explore the dashboard to see AI predictions in action with real Indian stock data
+                </p>
+                <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-lg me-3">
+                    <i class="fas fa-rocket me-2"></i>
+                    Launch Dashboard
+                </a>
+                <a href="#" class="btn btn-outline-secondary btn-lg" onclick="showApiTest()">
+                    <i class="fas fa-flask me-2"></i>
+                    Test API
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- API Test Modal -->
+<div class="modal fade" id="apiTestModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-flask me-2"></i>
+                    Test Prediction API
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="apiTestForm">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Stock Symbol</label>
+                            <select class="form-select" id="stock" required>
+                                <option value="RELIANCE.NS">RELIANCE.NS</option>
+                                <option value="TCS.NS">TCS.NS</option>
+                                <option value="INFY.NS">INFY.NS</option>
+                                <option value="HDFCBANK.NS">HDFCBANK.NS</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">RSI (0-100)</label>
+                            <input type="number" class="form-control" id="rsi" value="45.5" step="0.1" min="0" max="100" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">MACD</label>
+                            <input type="number" class="form-control" id="macd" value="-0.12" step="0.01" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">SMA (₹)</label>
+                            <input type="number" class="form-control" id="sma" value="2450.5" step="0.1" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">EMA (₹)</label>
+                            <input type="number" class="form-control" id="ema" value="2460.0" step="0.1" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Volume</label>
+                            <input type="number" class="form-control" id="volume" value="1500000" required>
+                        </div>
+                        <div class="col-md-12 mb-3">
+                            <label class="form-label">Volatility (0-1)</label>
+                            <input type="number" class="form-control" id="volatility" value="0.03" step="0.001" min="0" max="1" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-paper-plane me-2"></i>
+                        Get Prediction
+                    </button>
+                </form>
+                
+                <div id="apiResult" class="mt-4" style="display: none;">
+                    <h6>API Response:</h6>
+                    <pre id="apiResponse" class="bg-light p-3 rounded"></pre>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function showApiTest() {
+    new bootstrap.Modal(document.getElementById('apiTestModal')).show();
+}
+
+document.getElementById('apiTestForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const formData = {
+        stock: document.getElementById('stock').value,
+        rsi: parseFloat(document.getElementById('rsi').value),
+        macd: parseFloat(document.getElementById('macd').value),
+        sma: parseFloat(document.getElementById('sma').value),
+        ema: parseFloat(document.getElementById('ema').value),
+        volume: parseInt(document.getElementById('volume').value),
+        volatility: parseFloat(document.getElementById('volatility').value)
+    };
+    
+    try {
+        const response = await fetch('/predict', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(formData)
+        });
+        
+        const result = await response.json();
+        document.getElementById('apiResponse').textContent = JSON.stringify(result, null, 2);
+        document.getElementById('apiResult').style.display = 'block';
+    } catch (error) {
+        document.getElementById('apiResponse').textContent = 'Error: ' + error.message;
+        document.getElementById('apiResult').style.display = 'block';
+    }
+});
+</script>
+{% endblock %}
